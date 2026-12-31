@@ -491,7 +491,11 @@ jobs:
           set -euo pipefail
           cd "$BUILD_DIR/repo"
           make download -j"$(nproc)" || make download -j1 V=s
-          find dl -size -1024c -exec rm -f {} \;
+          # 注意：不要删小文件！dl/go-mod-cache/ 里是 Go 模块解压后的源码树
+          # （tailscale/dae/honk 都是 Go 包），源码文件大量小于 1KB，rm 会把
+          # 模块缓存掏空导致编译期 "no required module provides package"。
+          # 与上游 OpenONU CI 一致：只列出可疑的空文件，不删除。
+          find dl -size -1024c -exec ls -l {} \; || true
 
       - name: 编译固件
         if: ${{ !inputs.check_only }}
