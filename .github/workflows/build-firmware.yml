@@ -354,7 +354,11 @@ jobs:
             echo "CONFIG_TARGET_MULTI_PROFILE=y"
             echo "CONFIG_TARGET_PER_DEVICE_ROOTFS=y"
             echo "CONFIG_TARGET_DEVICE_zte_zx279133_DEVICE_${DEVICE}=y"
-            echo "CONFIG_TARGET_DEVICE_PACKAGES_zte_zx279133_DEVICE_${DEVICE}=\"\""
+            # 注意：不要写 CONFIG_TARGET_DEVICE_PACKAGES_..._DEVICE_${DEVICE}=""——
+            # 该符号一旦出现（即使为空）会用空清单覆盖 profile 自带的 DEVICE_PACKAGES，
+            # 把 G7615 的 Wi-Fi 6 全套（kmod-mt7915e/mt7916-firmware/wpad-openssl/
+            # zte-wlan-caldata/zte-meshd/luci-app-zte-mesh）挤掉（run #4 实测：manifest 里
+            # 一个 Wi-Fi 包都没有）。留空即用 profile 默认设备包清单。
             cat configs/zte.config
             echo "CONFIG_DEVEL=y"
             echo "CONFIG_CCACHE=y"
@@ -549,6 +553,14 @@ jobs:
           for f in bin/targets/zte/$SUBT/*.manifest bin/targets/zte/$SUBT/*.sha256sums; do
             [ -f "$f" ] && cp -v "$f" upload/
           done
+
+          # 终检：G7615 的 Wi-Fi 6 全套必须真的编进固件（防 profile 设备包清单被覆盖后静默丢失）
+          for p in kmod-mt7915e kmod-mt7916-firmware wpad-openssl zte-meshd luci-app-zte-mesh; do
+            grep -q "^${p} " bin/targets/zte/$SUBT/*.manifest || {
+              echo "::error::$p 未出现在 manifest：设备包清单疑似被 CONFIG_TARGET_DEVICE_PACKAGES 覆盖"; exit 1; }
+          done
+          echo "[OK] Wi-Fi 6 全套已在 manifest 中"
+
           cp .config "upload/config-${DEVICE}.txt"
           ls -lh upload
           echo "date=${STAMP}" >> "$GITHUB_OUTPUT"
