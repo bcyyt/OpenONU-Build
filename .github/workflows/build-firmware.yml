@@ -372,7 +372,9 @@ jobs:
           assert_cfg 'CONFIG_PACKAGE_dae=y'
           assert_cfg 'CONFIG_PACKAGE_luci-app-zte-pon=y'
           assert_cfg 'CONFIG_PACKAGE_luci-app-zte-sqm=y'
-          assert_cfg 'CONFIG_PACKAGE_mt7916-firmware=y'
+          # mt7916 固件由 g7615 profile 的 DEVICE_PACKAGES 自动按设备编入（MULTI_PROFILE 下不出现全局 =y），
+          # 这里用上游 CI 同款断言校验 Wi-Fi 6 kmod 以 =m 就位
+          assert_cfg 'CONFIG_PACKAGE_kmod-mt7915e=m'
           echo "[OK] 机型: ${DEVICE}（Linux 7.4，NPU 栈树内 kmod-zte-npu 已选），默认包 $(grep -c '^CONFIG_PACKAGE_.*=y' .config) 个"
 
       - name: 应用插件清单
