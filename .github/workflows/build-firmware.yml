@@ -242,11 +242,13 @@ jobs:
           ./scripts/feeds install -a
 
           # feeds install 会把包软链平铺到 package/feeds/<feed>/<包名>，只做数量级校验
+          # 注意第三方 feed 就是很小（rtl9617c_toys 仅 2 个包、bcm685xx 类似），
+          # 只有标准主 feed 要求宽松规模，其余一律只要求"装上了"
           for f in $(grep -E '^src-' feeds.conf.default | awk '{print $2}'); do
             cnt=$(ls -1 "package/feeds/$f" 2>/dev/null | wc -l)
             echo "  - feed '$f': $cnt 个包"
             case "$f" in
-              packages|luci|routing|telephony|rtl9617c_toys|bcm685xx) min=5 ;;
+              packages|luci|routing|telephony|video) min=5 ;;
               *) min=1 ;;
             esac
             if [ "${cnt:-0}" -lt "$min" ]; then
