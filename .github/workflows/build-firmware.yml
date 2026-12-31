@@ -363,7 +363,7 @@ jobs:
 
           # 硬断言：花编译时间之前先确认配置真的生效
           assert_cfg() { grep -q "^$1$" .config || { echo "MISSING CONFIG: $1"; grep "${1%%=*}" .config || true; exit 1; }; }
-          assert_cfg "CONFIG_TARGET_zte_zx279133_DEVICE_${DEVICE}=y"
+          assert_cfg "CONFIG_TARGET_DEVICE_zte_zx279133_DEVICE_${DEVICE}=y"
           assert_cfg 'CONFIG_LINUX_7_4=y'
           assert_cfg 'CONFIG_PACKAGE_kmod-zte-npu=y'
           assert_cfg 'CONFIG_PACKAGE_kmod-zte-fnoffload=y'
