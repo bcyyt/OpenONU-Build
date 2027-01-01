@@ -7,7 +7,8 @@
 ## 为什么再建一个 OpenONU 版
 
 ZWRT 的 nnp 驱动（vendor 微码）在 ZX279132 10G-EPON LLID 0 上有误杀校验（上游 issue fxfall/ZWRT#825），
-在 ZX279132 上 hw 开启后出现 TCP 黑洞，只能等上游修复。OpenONU 走的是**内核树内 zx279133 NPU 补丁栈**
+在 ZX279132 上 hw 开启后出现 TCP 黑洞。上游已于 2026-12-31 修复（#849），
+ZWRT 路线重新可用；本仓继续用于验证树内 NPU 栈与 vendored nnp 的差异。OpenONU 走的是**内核树内 zx279133 NPU 补丁栈**
 （`kmod-zte-npu` 等），不使用 vendored nnp 微码，理论上绕开 #825 —— 本仓用于验证这一方向。
 
 ## 目录结构
@@ -19,7 +20,6 @@ ZWRT 的 nnp 驱动（vendor 微码）在 ZX279132 10G-EPON LLID 0 上有误杀�
 | `feeds.extra.conf` | 额外整仓 feed（当前为空） |
 | `prebuilt/` | 官方源码与 feeds 都没有的预编译包（iptv-auth、virtualhere、natfrp） |
 | `files/` | 覆盖层，直接打进 rootfs（LuCI 主题默认、中文化等） |
-| `patches/` | 构建期补丁，拉上游源码后 `git apply`，失效自动跳过（当前为空） |
 
 ## 与 ZWRT-Build 的差异
 
