@@ -365,6 +365,11 @@ jobs:
           } > .config
           make defconfig
 
+          # DEBUG（临时）：设备包物化链检查
+          echo "=== DEBUG 设备链 ==="
+          grep -E 'CONFIG_TARGET_DEVICE_zte_zx279133_DEVICE_zte_g7615|CONFIG_(MODULE_)?DEFAULT_kmod-mt7915e|CONFIG_PACKAGE_kmod-mt7915e|CONFIG_TARGET_DEVICE_PACKAGES_zte_zx279133_DEVICE_zte_g7615' .config || true
+          echo "=== DEBUG 设备链结束 ==="
+
           # 硬断言：花编译时间之前先确认配置真的生效
           assert_cfg() { grep -q "^$1$" .config || { echo "MISSING CONFIG: $1"; grep "${1%%=*}" .config || true; exit 1; }; }
           assert_cfg "CONFIG_TARGET_DEVICE_zte_zx279133_DEVICE_${DEVICE}=y"
